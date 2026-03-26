@@ -1,0 +1,38 @@
+{
+	"category": "boarding_pod_bays",
+	"description": "Assault pod launch facilities. pod_armor is the pod's hit points during transit. reload_time in cycles.",
+	"components": [
+		{
+			"id": "boarding_pod_bay_light",
+			"name": "Light Boarding Pod Bay",
+			"tech_level": 2,
+			"size_tons": 15.0,
+			"crew_req": 2,
+			"cost_credits": 1500,
+			"cost_materials": { "thalite": 1, "neutronium": 0, "electronics": 2, "fissiles": 0, "composites": 3 },
+			"htk": 6,
+			"pod_capacity": 2,
+			"launch_range_mkm": 0.05,
+			"pod_speed": 0.02,
+			"reload_time": 3,
+			"pod_armor": 40.0,
+			"description": "Dual boarding pod launchers. Each pod carries 6 marines."
+		},
+		{
+			"id": "boarding_pod_bay_heavy",
+			"name": "Heavy Boarding Pod Bay",
+			"tech_level": 3,
+			"size_tons": 35.0,
+			"crew_req": 4,
+			"cost_credits": 4500,
+			"cost_materials": { "thalite": 2, "neutronium": 0, "electronics": 5, "fissiles": 0, "composites": 8 },
+			"htk": 12,
+			"pod_capacity": 6,
+			"launch_range_mkm": 0.10,
+			"pod_speed": 0.03,
+			"reload_time": 4,
+			"pod_armor": 80.0,
+			"description": "Six armored assault pods. Full rifle company insertion."
+		}
+	]
+}

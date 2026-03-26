@@ -1,0 +1,57 @@
+{
+	"category": "capacitor_banks",
+	"description": "High-energy capacitor banks for burst power delivery. explosion_chance on HTK=0.",
+	"components": [
+		{
+			"id": "capacitor_small",
+			"name": "Small Capacitor Bank",
+			"tech_level": 1,
+			"size_tons": 5.0,
+			"crew_req": 0,
+			"cost_credits": 600,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 4, "fissiles": 0, "composites": 1 },
+			"htk": 3,
+			"capacitor_storage": 30,
+			"charge_rate": 6,
+			"discharge_rate": 30,
+			"power_draw": 6,
+			"explosion_chance": 0.20,
+			"explosion_damage": 6,
+			"description": "Lithium-flux capacitor array. 30 energy units, full discharge in 1 cycle."
+		},
+		{
+			"id": "capacitor_medium",
+			"name": "Medium Capacitor Bank",
+			"tech_level": 2,
+			"size_tons": 12.0,
+			"crew_req": 0,
+			"cost_credits": 1800,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 8, "fissiles": 0, "composites": 2 },
+			"htk": 6,
+			"capacitor_storage": 90,
+			"charge_rate": 15,
+			"discharge_rate": 90,
+			"power_draw": 15,
+			"explosion_chance": 0.25,
+			"explosion_damage": 15,
+			"description": "High-density capacitor matrix. 90 energy units."
+		},
+		{
+			"id": "capacitor_large",
+			"name": "Large Capacitor Bank",
+			"tech_level": 3,
+			"size_tons": 25.0,
+			"crew_req": 1,
+			"cost_credits": 4500,
+			"cost_materials": { "thalite": 0, "neutronium": 1, "electronics": 15, "fissiles": 0, "composites": 4 },
+			"htk": 10,
+			"capacitor_storage": 250,
+			"charge_rate": 35,
+			"discharge_rate": 250,
+			"power_draw": 35,
+			"explosion_chance": 0.30,
+			"explosion_damage": 35,
+			"description": "Capital capacitor array. Powers a full salvo from a spinal weapon."
+		}
+	]
+}

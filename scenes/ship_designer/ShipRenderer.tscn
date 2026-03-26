@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://sr00000001"]
+
+[ext_resource type="Script" path="res://scenes/ship_designer/ShipRenderer.gd" id="1_sr001"]
+
+[node name="ShipRenderer" type="Node2D"]
+script = ExtResource("1_sr001")

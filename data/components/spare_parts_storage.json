@@ -1,0 +1,51 @@
+{
+	"category": "spare_parts_storage",
+	"description": "Spare parts lockers. parts_per_hp_repaired consumed when DCS repairs hull. explosion_chance on HTK=0 is low (non-energetic cargo).",
+	"components": [
+		{
+			"id": "parts_locker_small",
+			"name": "Small Parts Locker",
+			"tech_level": 1,
+			"size_tons": 4.0,
+			"crew_req": 0,
+			"cost_credits": 200,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 1 },
+			"htk": 3,
+			"parts_capacity": 100,
+			"parts_per_hp_repaired": 0.10,
+			"explosion_chance": 0.05,
+			"explosion_damage": 2,
+			"description": "100 units of general spares. Consumed by damage control."
+		},
+		{
+			"id": "parts_locker_medium",
+			"name": "Medium Parts Bay",
+			"tech_level": 1,
+			"size_tons": 10.0,
+			"crew_req": 0,
+			"cost_credits": 500,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 2 },
+			"htk": 5,
+			"parts_capacity": 350,
+			"parts_per_hp_repaired": 0.10,
+			"explosion_chance": 0.05,
+			"explosion_damage": 3,
+			"description": "350 units of spares. Standard cruiser fit."
+		},
+		{
+			"id": "parts_depot_large",
+			"name": "Large Parts Depot",
+			"tech_level": 1,
+			"size_tons": 25.0,
+			"crew_req": 1,
+			"cost_credits": 1200,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 5 },
+			"htk": 10,
+			"parts_capacity": 1000,
+			"parts_per_hp_repaired": 0.10,
+			"explosion_chance": 0.05,
+			"explosion_damage": 5,
+			"description": "Capital depot. Sustains operations through extended campaigns."
+		}
+	]
+}

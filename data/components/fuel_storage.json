@@ -1,0 +1,44 @@
+{
+	"category": "fuel_storage",
+	"components": [
+		{
+			"id": "fuel_tank_small",
+			"name": "Small Fuel Tank",
+			"tech_level": 1,
+			"size_tons": 10.0,
+			"crew_req": 0,
+			"cost_credits": 400,
+			"cost_materials": { "thalite": 1, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 0 },
+			"htk": 3,
+			"fuel_capacity": 500.0,
+			"explosion_chance": 0.30,
+			"description": "Standard Vantium cryogenic tank. 500L capacity."
+		},
+		{
+			"id": "fuel_tank_medium",
+			"name": "Medium Fuel Tank",
+			"tech_level": 1,
+			"size_tons": 25.0,
+			"crew_req": 0,
+			"cost_credits": 900,
+			"cost_materials": { "thalite": 2, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 0 },
+			"htk": 6,
+			"fuel_capacity": 1500.0,
+			"explosion_chance": 0.30,
+			"description": "Medium Vantium tank. 1500L capacity."
+		},
+		{
+			"id": "fuel_tank_large",
+			"name": "Large Fuel Tank",
+			"tech_level": 1,
+			"size_tons": 60.0,
+			"crew_req": 1,
+			"cost_credits": 2000,
+			"cost_materials": { "thalite": 5, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 0 },
+			"htk": 12,
+			"fuel_capacity": 4000.0,
+			"explosion_chance": 0.30,
+			"description": "Large Vantium tank. 4000L — capital ship endurance."
+		}
+	]
+}

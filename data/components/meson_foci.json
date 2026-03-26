@@ -1,0 +1,34 @@
+{
+	"category": "meson_foci",
+	"description": "Meson gun focusing components. focal_multiplier scales meson gun penetration depth. Installed alongside meson weapon; not standalone.",
+	"components": [
+		{
+			"id": "meson_focus_standard",
+			"name": "Standard Meson Focus Array",
+			"tech_level": 3,
+			"size_tons": 20.0,
+			"crew_req": 2,
+			"cost_credits": 5000,
+			"cost_materials": { "thalite": 0, "neutronium": 8, "electronics": 6, "fissiles": 0, "composites": 0 },
+			"htk": 6,
+			"focal_multiplier": 1.5,
+			"power_draw": 10,
+			"compatible_weapon_types": ["meson"],
+			"description": "Graviton lens array. Boosts meson penetration depth ×1.5."
+		},
+		{
+			"id": "meson_focus_deep",
+			"name": "Deep-Penetration Meson Focus",
+			"tech_level": 3,
+			"size_tons": 40.0,
+			"crew_req": 3,
+			"cost_credits": 12000,
+			"cost_materials": { "thalite": 0, "neutronium": 18, "electronics": 10, "fissiles": 0, "composites": 0 },
+			"htk": 8,
+			"focal_multiplier": 2.5,
+			"power_draw": 20,
+			"compatible_weapon_types": ["meson"],
+			"description": "Capital-grade focus lens. Meson bolts penetrate up to reactor level."
+		}
+	]
+}

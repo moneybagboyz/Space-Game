@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://cws0000001"]
+
+[ext_resource type="Script" path="res://scenes/ship_designer/ComponentWorkshop.gd" id="1_cws01"]
+
+[node name="ComponentWorkshop" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_cws01")
+
+[node name="TabContainer" type="TabContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 0.72
+
+[node name="Engine" type="Control" parent="TabContainer"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TabContainer/Engine"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="SizeTons" type="HSlider" parent="TabContainer/Engine/VBoxContainer"]
+min_value = 10.0
+max_value = 4000.0
+value = 500.0
+size_flags_horizontal = 3
+
+[node name="PowerMod" type="HSlider" parent="TabContainer/Engine/VBoxContainer"]
+min_value = 0.5
+max_value = 2.0
+value = 1.0
+step = 0.05
+size_flags_horizontal = 3
+
+[node name="TechType" type="OptionButton" parent="TabContainer/Engine/VBoxContainer"]
+size_flags_horizontal = 3
+
+[node name="Weapon" type="Control" parent="TabContainer"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TabContainer/Weapon"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="WeaponType" type="OptionButton" parent="TabContainer/Weapon/VBoxContainer"]
+size_flags_horizontal = 3
+
+[node name="Params" type="VBoxContainer" parent="TabContainer/Weapon/VBoxContainer"]
+size_flags_vertical = 3
+size_flags_horizontal = 3
+
+[node name="BarrelCount" type="SpinBox" parent="TabContainer/Weapon/VBoxContainer"]
+min_value = 1.0
+max_value = 8.0
+value = 1.0
+size_flags_horizontal = 3
+
+[node name="Sensor" type="Control" parent="TabContainer"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TabContainer/Sensor"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ApertureMod" type="HSlider" parent="TabContainer/Sensor/VBoxContainer"]
+min_value = 0.5
+max_value = 3.0
+value = 1.0
+step = 0.05
+size_flags_horizontal = 3
+
+[node name="ResolutionMod" type="HSlider" parent="TabContainer/Sensor/VBoxContainer"]
+min_value = 0.5
+max_value = 3.0
+value = 1.0
+step = 0.05
+size_flags_horizontal = 3
+
+[node name="SensitivityMod" type="HSlider" parent="TabContainer/Sensor/VBoxContainer"]
+min_value = 0.5
+max_value = 3.0
+value = 1.0
+step = 0.05
+size_flags_horizontal = 3
+
+[node name="SensorType" type="OptionButton" parent="TabContainer/Sensor/VBoxContainer"]
+size_flags_horizontal = 3
+
+[node name="PreviewLabel" type="RichTextLabel" parent="."]
+anchor_top = 0.72
+anchor_right = 1.0
+anchor_bottom = 0.88
+bbcode_enabled = true
+scroll_following = false
+
+[node name="NameField" type="LineEdit" parent="."]
+anchor_top = 0.88
+anchor_right = 0.72
+anchor_bottom = 1.0
+placeholder_text = "Component name..."
+
+[node name="SaveButton" type="Button" parent="."]
+anchor_left = 0.72
+anchor_top = 0.88
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "SAVE COMPONENT"

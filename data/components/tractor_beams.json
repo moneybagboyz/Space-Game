@@ -1,0 +1,34 @@
+{
+	"category": "tractor_beams",
+	"description": "Graviton tractor emitters for capture, recovery, and positioning operations.",
+	"components": [
+		{
+			"id": "tractor_beam_light",
+			"name": "Light Tractor Emitter",
+			"tech_level": 2,
+			"size_tons": 8.0,
+			"crew_req": 1,
+			"cost_credits": 2000,
+			"cost_materials": { "thalite": 0, "neutronium": 2, "electronics": 4, "fissiles": 0, "composites": 0 },
+			"htk": 4,
+			"tractor_strength": 200.0,
+			"range_mkm": 0.05,
+			"power_draw": 8,
+			"description": "Captures objects up to 200t within 50,000 km."
+		},
+		{
+			"id": "tractor_beam_heavy",
+			"name": "Heavy Tractor Emitter",
+			"tech_level": 3,
+			"size_tons": 20.0,
+			"crew_req": 2,
+			"cost_credits": 6000,
+			"cost_materials": { "thalite": 0, "neutronium": 6, "electronics": 8, "fissiles": 0, "composites": 0 },
+			"htk": 8,
+			"tractor_strength": 1000.0,
+			"range_mkm": 0.15,
+			"power_draw": 20,
+			"description": "Capital-class tractor. Immobilizes enemy ships under 1000t."
+		}
+	]
+}

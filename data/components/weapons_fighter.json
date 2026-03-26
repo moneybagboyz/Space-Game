@@ -1,0 +1,62 @@
+{
+	"category": "weapons_fighter",
+	"description": "Fighter-carried weapons. These are loadout options for fighter units, not ship-mounted components.",
+	"components": [
+		{
+			"id": "fighter_strafing_cannon",
+			"name": "Fighter Strafing Cannon",
+			"tech_level": 1,
+			"size_tons": 1.5,
+			"crew_req": 0,
+			"cost_credits": 400,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 1, "fissiles": 0, "composites": 0 },
+			"htk": 2,
+			"damage": 8,
+			"damage_type": "kinetic",
+			"range_mkm": 0.02,
+			"rof": 4,
+			"barrel_count": 2,
+			"ammo_per_sortie": 200,
+			"weapon_type": "kinetic",
+			"guidance": false,
+			"description": "Twin 20mm cannon pod. High RoF, short range strafing."
+		},
+		{
+			"id": "fighter_torpedo",
+			"name": "Fighter Torpedo",
+			"tech_level": 2,
+			"size_tons": 2.0,
+			"crew_req": 0,
+			"cost_credits": 800,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 2, "fissiles": 1, "composites": 0 },
+			"htk": 1,
+			"damage": 45,
+			"damage_type": "explosive",
+			"range_mkm": 0.30,
+			"speed": 0.08,
+			"agility": 4,
+			"payload_per_sortie": 2,
+			"weapon_type": "torpedo",
+			"guidance": true,
+			"pod_armor": 20.0,
+			"is_torpedo": true,
+			"description": "Light ship-killer. 2 per sortie. High speed, moderate armor."
+		},
+		{
+			"id": "fighter_amrp",
+			"name": "Anti-Missile Rocket Pod",
+			"tech_level": 1,
+			"size_tons": 1.0,
+			"crew_req": 0,
+			"cost_credits": 300,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 1, "fissiles": 0, "composites": 0 },
+			"htk": 1,
+			"intercept_chance": 0.45,
+			"torpedo_intercept_chance": 0.20,
+			"shots_per_sortie": 8,
+			"weapon_type": "pd",
+			"guidance": true,
+			"description": "Unguided rocket salvo for missile interception. 8 shots per sortie."
+		}
+	]
+}

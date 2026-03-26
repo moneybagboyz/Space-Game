@@ -1,0 +1,34 @@
+{
+	"category": "hangars",
+	"description": "Fighter/shuttle bay installations. launch_rate and recovery_rate are fighters per cycle.",
+	"components": [
+		{
+			"id": "hangar_light",
+			"name": "Light Hangar Bay",
+			"tech_level": 2,
+			"size_tons": 40.0,
+			"crew_req": 6,
+			"cost_credits": 4000,
+			"cost_materials": { "thalite": 2, "neutronium": 0, "electronics": 4, "fissiles": 0, "composites": 5 },
+			"htk": 12,
+			"hangar_capacity_tons": 80.0,
+			"launch_rate": 2,
+			"recovery_rate": 1,
+			"description": "Light bay for 2–4 fighters. 80t internal capacity."
+		},
+		{
+			"id": "hangar_heavy",
+			"name": "Heavy Hangar Bay",
+			"tech_level": 2,
+			"size_tons": 100.0,
+			"crew_req": 20,
+			"cost_credits": 12000,
+			"cost_materials": { "thalite": 5, "neutronium": 0, "electronics": 10, "fissiles": 0, "composites": 12 },
+			"htk": 25,
+			"hangar_capacity_tons": 400.0,
+			"launch_rate": 6,
+			"recovery_rate": 4,
+			"description": "Full carrier bay. 400t capacity, rapid-launch catapults."
+		}
+	]
+}

@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://byxd5y1pjtqjb"]
+
+[ext_resource type="Script" path="res://scenes/main/Main.gd" id="1_main01"]
+[ext_resource type="PackedScene" uid="uid://mm00000001" path="res://scenes/main/MainMenu.tscn" id="2_main01"]
+[ext_resource type="PackedScene" uid="uid://shd0000001" path="res://scenes/ship_designer/ShipDesigner.tscn" id="3_main01"]
+[ext_resource type="PackedScene" uid="uid://fb00000001" path="res://scenes/fleet_builder/FleetBuilder.tscn" id="4_main01"]
+[ext_resource type="PackedScene" uid="uid://cs00000001" path="res://scenes/combat/CombatScene.tscn" id="5_main01"]
+
+[node name="Main" type="Node" unique_id=495534812]
+script = ExtResource("1_main01")
+
+[node name="MainMenu" parent="." unique_id=415021319 instance=ExtResource("2_main01")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ShipDesigner" parent="." unique_id=1014734215 instance=ExtResource("3_main01")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="FleetBuilder" parent="." unique_id=1606781396 instance=ExtResource("4_main01")]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CombatScene" parent="." unique_id=1729714395 instance=ExtResource("5_main01")]
+position = Vector2(576, 324)

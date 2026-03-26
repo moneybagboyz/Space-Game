@@ -1,0 +1,38 @@
+{
+	"category": "jump_drives",
+	"description": "FTL jump drives. Inert in tactical combat — used only in strategic layer. squadron_jump: true means frigate can tow ships without jump drives.",
+	"components": [
+		{
+			"id": "jump_drive_standard",
+			"name": "Standard Jump Drive",
+			"tech_level": 2,
+			"size_tons": 40.0,
+			"crew_req": 3,
+			"cost_credits": 8000,
+			"cost_materials": { "thalite": 0, "neutronium": 5, "electronics": 8, "fissiles": 2, "composites": 0 },
+			"htk": 10,
+			"jump_rating": 1,
+			"squadron_jump": false,
+			"cooldown": 24,
+			"power_draw": 0,
+			"combat_active": false,
+			"description": "Standard jump drive. J-1 range, 24hr cooldown. Inactive in combat."
+		},
+		{
+			"id": "jump_drive_enhanced",
+			"name": "Enhanced Jump Drive",
+			"tech_level": 3,
+			"size_tons": 60.0,
+			"crew_req": 4,
+			"cost_credits": 18000,
+			"cost_materials": { "thalite": 0, "neutronium": 12, "electronics": 15, "fissiles": 5, "composites": 0 },
+			"htk": 12,
+			"jump_rating": 2,
+			"squadron_jump": true,
+			"cooldown": 16,
+			"power_draw": 0,
+			"combat_active": false,
+			"description": "Enhanced drive with squadron-tow capability. J-2 range, tows 1 non-jump ship."
+		}
+	]
+}

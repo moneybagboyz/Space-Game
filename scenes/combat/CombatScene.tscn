@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://cs00000001"]
+
+[ext_resource type="Script" path="res://scenes/combat/CombatScene.gd" id="1_cs0001"]
+[ext_resource type="PackedScene" uid="uid://phd0000001" path="res://scenes/combat/PlanningHUD.tscn" id="2_cs0001"]
+[ext_resource type="PackedScene" uid="uid://clog000001" path="res://scenes/combat/CombatLogPanel.tscn" id="3_cs0001"]
+[ext_resource type="PackedScene" uid="uid://fsp0000001" path="res://scenes/combat/FleetStatusPanel.tscn" id="4_cs0001"]
+
+[node name="CombatScene" type="Node2D"]
+script = ExtResource("1_cs0001")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="ShipLayer" type="Node2D" parent="."]
+
+[node name="OrderLayer" type="Node2D" parent="."]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="PlanningHUD" parent="UILayer" instance=ExtResource("2_cs0001")]
+anchor_right = 0.32
+anchor_bottom = 1.0
+
+[node name="CombatLogPanel" parent="UILayer" instance=ExtResource("3_cs0001")]
+anchor_left = 0.68
+anchor_right = 1.0
+anchor_bottom = 0.6
+
+[node name="FleetStatusPanel" parent="UILayer" instance=ExtResource("4_cs0001")]
+anchor_left = 0.68
+anchor_top = 0.6
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VictoryBanner" type="Label" parent="UILayer"]
+anchor_right = 1.0
+anchor_bottom = 0.2
+text = ""
+horizontal_alignment = 1
+visible = false

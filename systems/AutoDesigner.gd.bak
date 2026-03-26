@@ -1,0 +1,731 @@
+﻿class_name AutoDesigner
+extends RefCounted
+## AutoDesigner  budget-first ship design generator (Phase architecture).
+## Phase 0 -> measure mandatory tonnage
+## Phase 1 -> resolve bucket allocations from averaged doctrine specs
+## Phase 2 -> place mandatory components (bridge, CIC, sensor, FC, engine, reactor)
+## Phase 3 -> fill weapon / missile / defense / support buckets
+## Phase 4 -> fill propulsion to target thrust ratio
+## Phase 5 -> place mandatory logistics (DCS, spare parts, fuel, escape pods, shields)
+## Phase 6 -> resolve power and crew via ShipStats.compute()
+## Phase 7 -> armor -- 100 % of remaining free tonnage
+## ShipStats.compute() is only called during phases 6+ and the final stats snapshot.
+
+const DOCTRINE_GUNSHIP        := "GUNSHIP"
+const DOCTRINE_MISSILE_BOAT   := "MISSILE_BOAT"
+const DOCTRINE_SCREENER       := "SCREENER"
+const DOCTRINE_CARRIER_ESCORT := "CARRIER_ESCORT"
+const DOCTRINE_STEALTH        := "STEALTH"
+const DOCTRINE_SUPPORT        := "SUPPORT"
+
+## Bucket fractions and boolean feature flags per doctrine.
+## "weapons"  -- beam weapon fill fraction of free tonnage
+## "missiles" -- missile tube + magazine fill fraction
+## "defense"  -- CIWS / shield reserve fraction
+## "support"  -- logistics reserve fraction
+const DOCTRINE_SPECS: Dictionary = {
+    "GUNSHIP": {
+        "weapons": 0.55, "missiles": 0.00, "defense": 0.05, "support": 0.00,
+        "ciws": false, "shields": false, "ecm": false, "eccm": false,
+        "hangar": false, "decoys": false, "capacitor": true, "passive_sensor": false,
+    },
+    "MISSILE_BOAT": {
+        "weapons": 0.00, "missiles": 0.40, "defense": 0.05, "support": 0.00,
+        "ciws": false, "shields": false, "ecm": false, "eccm": true,
+        "hangar": false, "decoys": true, "capacitor": false, "passive_sensor": false,
+    },
+    "SCREENER": {
+        "weapons": 0.20, "missiles": 0.00, "defense": 0.15, "support": 0.00,
+        "ciws": true, "shields": true, "ecm": true, "eccm": true,
+        "hangar": false, "decoys": false, "capacitor": false, "passive_sensor": false,
+    },
+    "CARRIER_ESCORT": {
+        "weapons": 0.15, "missiles": 0.00, "defense": 0.15, "support": 0.00,
+        "ciws": true, "shields": true, "ecm": false, "eccm": false,
+        "hangar": true, "decoys": false, "capacitor": false, "passive_sensor": false,
+    },
+    "STEALTH": {
+        "weapons": 0.20, "missiles": 0.10, "defense": 0.00, "support": 0.00,
+        "ciws": false, "shields": false, "ecm": true, "eccm": false,
+        "hangar": false, "decoys": true, "capacitor": false, "passive_sensor": true,
+    },
+    "SUPPORT": {
+        "weapons": 0.05, "missiles": 0.00, "defense": 0.05, "support": 0.20,
+        "ciws": false, "shields": false, "ecm": false, "eccm": false,
+        "hangar": false, "decoys": false, "capacitor": false, "passive_sensor": false,
+    },
+}
+
+
+# == Public API ================================================================
+
+## Generate a complete ship design.
+## doctrines   -- array of DOCTRINE_* constants.
+## budget      -- credit cap (0 = unlimited).
+## tl_override -- when > 0, bypasses the hull-class TL gate for campaign-era designs.
+## Returns a ready-to-load design dict, or an empty dict on failure.
+static func generate(framework_id: String, doctrines: Array, budget: int, tl_override: int = -1) -> Dictionary:
+    var fw: Dictionary = HullFrameworkLibrary.get_framework(framework_id)
+    if fw.is_empty():
+        push_error("AutoDesigner: unknown framework '%s'" % framework_id)
+        return {}
+
+    var tl: int       = tl_override if tl_override > 0 else _tl_cap(framework_id)
+    var cap: float    = float(fw.get("base_structure_tons", 1000.0)) \
+        * float(fw.get("tonnage_cap_multiplier", 4.0))
+
+    var ctx: Dictionary = {
+        "tl":             tl,
+        "cap":            cap,
+        "fw":             fw,
+        "doctrines":      doctrines,
+        "used_tons":      0.0,
+        "uid_n":          0,
+        "beam_fc_iid":    "",
+        "missile_fc_iid": "",
+        "engine_id":      "",
+        "engine_tons":    0.0,
+        "engine_power":   0.0,
+    }
+
+    var design: Dictionary = {
+        "design_id":      "",
+        "name":           (fw.get("name", framework_id) as String) + " (Auto)",
+        "hull_framework": framework_id,
+        "hull_style":     _pick_default_style(framework_id),
+        "base_tonnage":   float(fw.get("base_structure_tons", 1000.0)),
+        "components":     [],
+        "armor_zones":    { "bow": [], "stern": [], "core": [] },
+        "power_priority": [],
+        "cached_stats":   {},
+    }
+
+    var mandatory_tons: float  = _measure_mandatory(ctx)
+    var buckets: Dictionary    = _resolve_buckets(ctx, mandatory_tons)
+    _place_mandatory(design, ctx)
+    _fill_doctrines(design, ctx, buckets)
+    _fill_propulsion(design, ctx)
+    _place_logistics(design, ctx)
+    _resolve_power_and_crew(design, ctx)
+    _armor_pass(design, ctx)
+    if budget > 0:
+        _trim_to_budget(design, budget)
+
+    design["cached_stats"] = ShipStats.compute(design)
+    return design
+
+
+# == Phase 0 -- measure mandatory tonnage =====================================
+
+static func _measure_mandatory(ctx: Dictionary) -> float:
+    var tl: int          = int(ctx["tl"])
+    var doctrines: Array = ctx["doctrines"] as Array
+    var t: float         = 0.0
+
+    t += _comp_tons("bridge_armored" if tl >= 2 else "bridge_standard")
+    if tl >= 2:
+        t += _comp_tons(_best_by_tl("bridge_cic", tl, "component_type", "cic"))
+    t += _comp_tons(_best_by_tl("sensors", tl, "sensor_type", "active"))
+
+    var miss_only: bool = (DOCTRINE_MISSILE_BOAT in doctrines) \
+        and not (DOCTRINE_GUNSHIP in doctrines)
+    t += _comp_tons(_best_fc(tl, "missile" if miss_only else "beam"))
+
+    var engine_id: String = ""
+    if DOCTRINE_STEALTH in doctrines:
+        engine_id = _best_by_tl("engines", tl, "engine_type", "ion")
+    if engine_id.is_empty():
+        engine_id = _best_by_tl("engines", tl, "", "")
+    ctx["engine_id"] = engine_id
+    var eng_comp: Dictionary = ComponentLibrary.get_component(engine_id)
+    ctx["engine_tons"]  = float(eng_comp.get("size_tons", 25.0))
+    ctx["engine_power"] = float(eng_comp.get("engine_power", 0.5))
+    t += float(ctx["engine_tons"])
+
+    t += _comp_tons(_best_by_tl("reactors", tl, "", ""))
+    t += _comp_tons(_best_by_tl("damage_control", tl, "", ""))
+    t += _comp_tons("parts_locker_small")
+    t += _comp_tons("fuel_tank_small")
+    return t
+
+
+# == Phase 1 -- resolve bucket allocations ====================================
+
+static func _resolve_buckets(ctx: Dictionary, mandatory_tons: float) -> Dictionary:
+    var cap: float       = float(ctx["cap"])
+    var free: float      = maxf(cap - mandatory_tons, 0.0)
+    var doctrines: Array = ctx["doctrines"] as Array
+    const BUCKET_KEYS: Array[String] = ["weapons", "missiles", "defense", "support"]
+
+    var sums: Dictionary = { "weapons": 0.0, "missiles": 0.0, "defense": 0.0, "support": 0.0 }
+    var n: int = doctrines.size()
+    for d: Variant in doctrines:
+        var spec: Dictionary = DOCTRINE_SPECS.get(d as String, {}) as Dictionary
+        for k: String in BUCKET_KEYS:
+            sums[k] = float(sums[k]) + float(spec.get(k, 0.0))
+    for k: String in BUCKET_KEYS:
+        sums[k] = float(sums[k]) / maxf(float(n), 1.0)
+
+    var total_frac: float = 0.0
+    for k: String in BUCKET_KEYS:
+        total_frac += float(sums[k])
+    if total_frac > 1.0:
+        for k: String in BUCKET_KEYS:
+            sums[k] = float(sums[k]) / total_frac
+
+    var budgets: Dictionary = {}
+    for k: String in BUCKET_KEYS:
+        budgets[k] = free * float(sums[k])
+    return budgets
+
+
+# == Phase 2 -- place mandatory components ====================================
+
+static func _place_mandatory(design: Dictionary, ctx: Dictionary) -> void:
+    var tl: int          = int(ctx["tl"])
+    var doctrines: Array = ctx["doctrines"] as Array
+    var miss_only: bool  = (DOCTRINE_MISSILE_BOAT in doctrines) \
+        and not (DOCTRINE_GUNSHIP in doctrines)
+
+    _append_comp(design, ctx, "bridge_armored" if tl >= 2 else "bridge_standard", "bow")
+    if tl >= 2:
+        var cic_id: String = _best_by_tl("bridge_cic", tl, "component_type", "cic")
+        if not cic_id.is_empty():
+            _append_comp(design, ctx, cic_id, "core")
+
+    var sensor_id: String = _best_by_tl("sensors", tl, "sensor_type", "active")
+    if not sensor_id.is_empty():
+        _append_comp(design, ctx, sensor_id, "bow")
+
+    var primary_fc_type: String = "missile" if miss_only else "beam"
+    var fc_id: String = _best_fc(tl, primary_fc_type)
+    if not fc_id.is_empty():
+        var fc_iid: String = _append_comp(design, ctx, fc_id, "bow")
+        if primary_fc_type == "beam":
+            ctx["beam_fc_iid"] = fc_iid
+        else:
+            ctx["missile_fc_iid"] = fc_iid
+
+    var engine_id: String = ctx["engine_id"] as String
+    if not engine_id.is_empty():
+        _append_comp(design, ctx, engine_id, "stern")
+
+    var reactor_id: String = _best_by_tl("reactors", tl, "", "")
+    if not reactor_id.is_empty():
+        _append_comp(design, ctx, reactor_id, "core")
+
+
+# == Phase 3 -- fill doctrine buckets =========================================
+
+static func _fill_doctrines(design: Dictionary, ctx: Dictionary, buckets: Dictionary) -> void:
+    var tl: int          = int(ctx["tl"])
+    var doctrines: Array = ctx["doctrines"] as Array
+    const FLAG_KEYS: Array[String] = [
+        "ciws", "shields", "ecm", "eccm", "hangar", "decoys", "capacitor", "passive_sensor"
+    ]
+    var flags: Dictionary = {}
+    for k: String in FLAG_KEYS:
+        flags[k] = false
+    for d: Variant in doctrines:
+        var spec: Dictionary = DOCTRINE_SPECS.get(d as String, {}) as Dictionary
+        for k: String in FLAG_KEYS:
+            if bool(spec.get(k, false)):
+                flags[k] = true
+
+    var w_budget: float = float(buckets.get("weapons", 0.0))
+    if w_budget > 0.0:
+        _fill_beam_weapons(design, ctx, w_budget, tl)
+
+    var m_budget: float = float(buckets.get("missiles", 0.0))
+    if m_budget > 0.0:
+        _fill_missile_weapons(design, ctx, m_budget, tl)
+
+    if bool(flags["ciws"]):
+        var ciws_id: String = _best_by_tl("ciws", tl, "", "")
+        if not ciws_id.is_empty():
+            _append_comp(design, ctx, ciws_id, "bow")
+            _append_comp(design, ctx, ciws_id, "stern")
+
+    if bool(flags["shields"]):
+        var shield_id: String = _best_by_tl("shields", tl, "", "")
+        if not shield_id.is_empty():
+            _append_comp(design, ctx, shield_id, "core")
+
+    if bool(flags["hangar"]):
+        var hangar_id: String = _best_by_tl("hangars", tl, "", "")
+        if not hangar_id.is_empty():
+            _append_comp(design, ctx, hangar_id, "core")
+
+    if bool(flags["ecm"]):
+        var ecm_id: String = _best_by_tl("ecm_eccm", tl, "ecm_type", "ecm")
+        if not ecm_id.is_empty():
+            _append_comp(design, ctx, ecm_id, "core")
+
+    if bool(flags["eccm"]):
+        var eccm_id: String = _best_by_tl("ecm_eccm", tl, "ecm_type", "eccm")
+        if not eccm_id.is_empty():
+            _append_comp(design, ctx, eccm_id, "core")
+
+    if bool(flags["decoys"]):
+        var decoy_id: String = _best_by_tl("decoy_launchers", tl, "", "")
+        if not decoy_id.is_empty():
+            _append_comp(design, ctx, decoy_id, "core")
+
+    if bool(flags["passive_sensor"]):
+        var ps_id: String = _best_by_tl("sensors", tl, "sensor_type", "passive_em")
+        if not ps_id.is_empty():
+            _append_comp(design, ctx, ps_id, "core")
+
+    if bool(flags["capacitor"]):
+        var cap_id: String = _best_by_tl("capacitor_banks", tl, "", "")
+        if not cap_id.is_empty():
+            _append_comp(design, ctx, cap_id, "core")
+
+    if DOCTRINE_SUPPORT in doctrines:
+        var dcs_id: String = _best_by_tl("damage_control", tl, "", "")
+        if not dcs_id.is_empty():
+            _append_comp(design, ctx, dcs_id, "core")
+        _append_comp(design, ctx, "parts_locker_medium", "core")
+        var med_id: String = _best_by_tl("medical", tl, "", "")
+        if not med_id.is_empty():
+            _append_comp(design, ctx, med_id, "core")
+        _append_comp(design, ctx, "fuel_tank_medium", "core")
+
+
+static func _fill_beam_weapons(design: Dictionary, ctx: Dictionary, budget_tons: float, tl: int) -> void:
+    if (ctx["beam_fc_iid"] as String).is_empty():
+        var bfc_id: String = _best_fc(tl, "beam")
+        if bfc_id.is_empty():
+            return
+        ctx["beam_fc_iid"] = _append_comp(design, ctx, bfc_id, "bow")
+    var fc_iid: String = ctx["beam_fc_iid"] as String
+    if fc_iid.is_empty():
+        return
+
+    var weapon_id: String = _best_by_tl("weapons_beam", tl, "", "")
+    if weapon_id.is_empty():
+        return
+    var weapon_tons: float = _comp_tons(weapon_id)
+    if weapon_tons <= 0.0:
+        return
+
+    var fill_target: float = float(ctx["used_tons"]) + budget_tons
+    var max_iter: int      = maxi(1, int(float(ctx["cap"]) / weapon_tons))
+    for _i: int in range(max_iter):
+        if float(ctx["used_tons"]) >= fill_target:
+            break
+        if _append_weapon(design, ctx, weapon_id, "bow", fc_iid).is_empty():
+            break
+
+    var sec_id: String = _best_by_tl("weapons_beam", maxi(tl - 1, 1), "", "")
+    if not sec_id.is_empty() and sec_id != weapon_id:
+        var sec_tons: float = _comp_tons(sec_id)
+        if sec_tons > 0.0:
+            var sec_target: float = fill_target + budget_tons * 0.20
+            var sec_iter: int     = maxi(1, int(float(ctx["cap"]) / sec_tons))
+            for _i: int in range(sec_iter):
+                if float(ctx["used_tons"]) >= sec_target:
+                    break
+                if _append_weapon(design, ctx, sec_id, "bow", fc_iid).is_empty():
+                    break
+
+
+static func _fill_missile_weapons(design: Dictionary, ctx: Dictionary, budget_tons: float, tl: int) -> void:
+    var tube: Dictionary = _best_missile_tube(tl)
+    if tube.is_empty():
+        return
+    var tube_id:   String = tube.get("id", "") as String
+    var tube_cal:  int    = int(tube.get("tube_size_cm", 9))
+    var tube_tons: float  = float(tube.get("size_tons", 4.0))
+    if tube_tons <= 0.0:
+        return
+
+    if (ctx["missile_fc_iid"] as String).is_empty():
+        var mfc_id: String = _best_fc(tl, "missile")
+        if mfc_id.is_empty():
+            return
+        ctx["missile_fc_iid"] = _append_comp(design, ctx, mfc_id, "bow")
+
+    var fill_target: float = float(ctx["used_tons"]) + budget_tons
+    var tube_count: int    = 0
+    var max_iter: int      = maxi(1, int(float(ctx["cap"]) / tube_tons))
+    for _i: int in range(max_iter):
+        if float(ctx["used_tons"]) >= fill_target:
+            break
+        if _append_comp(design, ctx, tube_id, "bow").is_empty():
+            break
+        tube_count += 1
+    if tube_count == 0:
+        _append_comp(design, ctx, tube_id, "bow")
+        tube_count = 1
+
+    var mag_id: String = _best_magazine(tube_cal, tl)
+    if not mag_id.is_empty():
+        var hull_scale: float = maxf(float(ctx["cap"]) / 480.0, 1.0)
+        var mag_count: int    = maxi(1, int(ceil(float(tube_count) * 0.75 * hull_scale)))
+        for _i: int in range(mag_count):
+            if _append_comp(design, ctx, mag_id, "core").is_empty():
+                break
+
+
+# == Phase 4 -- fill propulsion ===============================================
+
+static func _fill_propulsion(design: Dictionary, ctx: Dictionary) -> void:
+    var engine_id: String = ctx["engine_id"] as String
+    if engine_id.is_empty():
+        return
+    var fw: Dictionary    = ctx["fw"] as Dictionary
+    var eng_power: float  = float(ctx["engine_power"])
+    var eng_tons: float   = float(ctx["engine_tons"])
+    if eng_power <= 0.0 or eng_tons <= 0.0:
+        return
+
+    var target_ratio: float  = float(fw.get("target_thrust_ratio", 0.002))
+    var approx_total: float  = float(ctx["used_tons"])
+    var target_power: float  = target_ratio * approx_total
+    var current_power: float = eng_power
+    var deficit: float       = target_power - current_power
+    if deficit <= 0.0:
+        return
+
+    var engines_to_add: int = int(ceil(deficit / eng_power))
+    var max_eng_tons: float = float(ctx["cap"]) * 0.30
+    var can_add: int        = int(floor((max_eng_tons - eng_tons) / eng_tons))
+    engines_to_add = mini(engines_to_add, can_add)
+    for _i: int in range(engines_to_add):
+        if _append_comp(design, ctx, engine_id, "stern").is_empty():
+            break
+
+
+# == Phase 5 -- mandatory logistics ===========================================
+
+static func _place_logistics(design: Dictionary, ctx: Dictionary) -> void:
+    var tl: int = int(ctx["tl"])
+
+    if not _has_category(design, "damage_control"):
+        var dcs_id: String = _best_by_tl("damage_control", tl, "", "")
+        if not dcs_id.is_empty():
+            _append_comp(design, ctx, dcs_id, "core")
+
+    if not _has_category(design, "spare_parts_storage"):
+        _append_comp(design, ctx, "parts_locker_small", "core")
+
+    if not _has_category(design, "fuel_storage"):
+        _append_comp(design, ctx, "fuel_tank_small", "core")
+
+    if not _has_category(design, "shields"):
+        var shield_id: String = _best_by_tl("shields", tl, "", "")
+        if not shield_id.is_empty():
+            _append_comp(design, ctx, shield_id, "core")
+
+    var pod_id: String = _best_by_tl("escape_pods", tl, "", "")
+    if not pod_id.is_empty():
+        _append_comp(design, ctx, pod_id, "core")
+
+
+# == Phase 6 -- resolve power and crew ========================================
+
+static func _resolve_power_and_crew(design: Dictionary, ctx: Dictionary) -> void:
+    var tl: int = int(ctx["tl"])
+
+    for _i: int in range(5):
+        var stats: Dictionary = ShipStats.compute(design)
+        ctx["used_tons"] = float(stats.get("total_tonnage", float(ctx["used_tons"])))
+        if float(stats.get("power_surplus", 0.0)) >= 0.0:
+            break
+        var deficit: float = absf(float(stats.get("power_surplus", 0.0)))
+        var r_id: String = _smallest_reactor_for_deficit(deficit, tl)
+        if r_id.is_empty() or _append_comp(design, ctx, r_id, "core").is_empty():
+            break
+
+    for _i: int in range(10):
+        var stats: Dictionary = ShipStats.compute(design)
+        ctx["used_tons"] = float(stats.get("total_tonnage", float(ctx["used_tons"])))
+        if int(stats.get("crew_capacity", 0)) >= int(stats.get("total_crew_req", 0)):
+            break
+        if _append_comp(design, ctx, "crew_bunks_standard", "core").is_empty():
+            break
+
+
+# == Phase 7 -- armor pass (100% of remaining free tonnage) ===================
+
+static func _armor_pass(design: Dictionary, ctx: Dictionary) -> void:
+    var tl: int          = int(ctx["tl"])
+    var cap: float       = float(ctx["cap"])
+    var doctrines: Array = ctx["doctrines"] as Array
+    var stealth: bool    = DOCTRINE_STEALTH in doctrines
+
+    var mat_id: String
+    if stealth:
+        mat_id = "armor_conventional_steel"
+    elif tl >= 3:
+        mat_id = "armor_neutronium"
+    elif tl >= 2:
+        mat_id = "armor_thalite"
+    else:
+        mat_id = "armor_conventional_steel"
+
+    var mat: Dictionary = ComponentLibrary.get_component(mat_id)
+    if mat.is_empty():
+        mat_id = "armor_conventional_steel"
+        mat    = ComponentLibrary.get_component(mat_id)
+    var tons_per_layer: float = maxf(float(mat.get("size_tons_per_layer", 2.0)), 0.1)
+
+    if stealth:
+        for zone: String in ["bow", "stern", "core"]:
+            (design["armor_zones"] as Dictionary)[zone] = [{ "comp_id": mat_id, "layers": 1 }]
+        return
+
+    var free_tons: float = maxf(cap - float(ctx["used_tons"]), 0.0)
+    var zone_weights: Dictionary = { "bow": 0.45, "stern": 0.30, "core": 0.25 }
+    for zone: String in ["bow", "stern", "core"]:
+        var zone_tons: float = free_tons * float(zone_weights.get(zone, 0.33))
+        var layers: int = maxi(int(floor(zone_tons / tons_per_layer)), 1)
+        (design["armor_zones"] as Dictionary)[zone] = [{ "comp_id": mat_id, "layers": layers }]
+
+
+# == Budget trim ==============================================================
+
+## Remove non-critical components until total cost <= budget.
+static func _trim_to_budget(design: Dictionary, budget: int) -> void:
+    const REMOVABLE_ORDER: Array[String] = [
+        "medical", "spare_parts_storage", "fuel_storage", "hangars",
+        "ecm_eccm", "weapons_kinetic", "weapons_beam", "weapons_missiles", "ciws",
+    ]
+    var changed: bool = true
+    while changed:
+        changed = false
+        if int(ShipStats.compute(design).get("total_cost_credits", 0)) <= budget:
+            return
+        for cat: String in REMOVABLE_ORDER:
+            if int(ShipStats.compute(design).get("total_cost_credits", 0)) <= budget:
+                return
+            var comps: Array = design["components"] as Array
+            for i: int in range(comps.size() - 1, -1, -1):
+                var e: Dictionary = comps[i] as Dictionary
+                var c: Dictionary = ComponentLibrary.get_component(e.get("component_id", "") as String)
+                if c.get("category", "") == cat:
+                    comps.remove_at(i)
+                    changed = true
+                    break
+
+
+# == Utility helpers ==========================================================
+
+static func _tl_cap(fw_id: String) -> int:
+    match fw_id:
+        "fighter", "corvette":  return 1
+        "frigate", "destroyer": return 2
+        _:                      return 3
+
+
+static func _pick_default_style(fw_id: String) -> String:
+    var shapes: Array = HullShapeLibrary.get_shapes_for_framework(fw_id)
+    if shapes.is_empty():
+        return ""
+    return (shapes[0] as Dictionary).get("id", "") as String
+
+
+## Returns the size_tons of a component without touching the design.
+static func _comp_tons(comp_id: String) -> float:
+    if comp_id.is_empty():
+        return 0.0
+    return float(ComponentLibrary.get_component(comp_id).get("size_tons", 0.0))
+
+
+## True if the design already contains at least one component in the given category.
+static func _has_category(design: Dictionary, cat: String) -> bool:
+    for c_v: Variant in (design["components"] as Array):
+        if ComponentLibrary.get_component(
+            (c_v as Dictionary).get("component_id", "")).get("category", "") == cat:
+            return true
+    return false
+
+
+## Append a component, tracking tonnage in ctx["used_tons"].
+## Returns the new instance_id, or "" if the tonnage cap would be breached.
+static func _append_comp(design: Dictionary, ctx: Dictionary, comp_id: String, zone: String) -> String:
+    var comp: Dictionary = ComponentLibrary.get_component(comp_id)
+    if comp.is_empty():
+        push_warning("AutoDesigner: component not found -- '%s'" % comp_id)
+        return ""
+    var t: float = float(comp.get("size_tons", 0.0))
+    if float(ctx["used_tons"]) + t > float(ctx["cap"]):
+        return ""
+    ctx["uid_n"] = int(ctx["uid_n"]) + 1
+    var iid: String = "auto_%d_%d" % [int(ctx["uid_n"]), Time.get_ticks_msec()]
+    var mto: Array  = comp.get("mount_type_options", []) as Array
+    (design["components"] as Array).append({
+        "component_id":    comp_id,
+        "instance_id":     iid,
+        "zone":            zone,
+        "size_multiplier": 1.0,
+        "mount_type":      mto[0] if not mto.is_empty() else "",
+    })
+    ctx["used_tons"] = float(ctx["used_tons"]) + t
+    return iid
+
+
+## Append a weapon and link it to a fire control by instance_id.
+static func _append_weapon(design: Dictionary, ctx: Dictionary, comp_id: String, zone: String, fc_iid: String) -> String:
+    var comp: Dictionary = ComponentLibrary.get_component(comp_id)
+    if comp.is_empty():
+        push_warning("AutoDesigner: weapon not found -- '%s'" % comp_id)
+        return ""
+    var t: float = float(comp.get("size_tons", 0.0))
+    if float(ctx["used_tons"]) + t > float(ctx["cap"]):
+        return ""
+    ctx["uid_n"] = int(ctx["uid_n"]) + 1
+    var iid: String = "auto_%d_%d" % [int(ctx["uid_n"]), Time.get_ticks_msec()]
+    var mto: Array  = comp.get("mount_type_options", []) as Array
+    (design["components"] as Array).append({
+        "component_id":    comp_id,
+        "instance_id":     iid,
+        "zone":            zone,
+        "size_multiplier": 1.0,
+        "mount_type":      mto[0] if not mto.is_empty() else "",
+        "fire_control_id": fc_iid,
+    })
+    ctx["used_tons"] = float(ctx["used_tons"]) + t
+    return iid
+
+
+# == Component search =========================================================
+
+## Return the id of the highest-TL component in a category at or below tl_cap.
+## If type_field and type_value are both non-empty, only matching entries count.
+static func _best_by_tl(category: String, tl_cap: int, type_field: String, type_value: String) -> String:
+    var best_id: String = ""
+    var best_tl: int    = -1
+    for c_v: Variant in ComponentLibrary.get_category(category):
+        var c: Dictionary = c_v as Dictionary
+        var c_tl: int     = int(c.get("tech_level", 1))
+        if c_tl > tl_cap:
+            continue
+        if not type_field.is_empty() and c.get(type_field, "") != type_value:
+            continue
+        if c_tl > best_tl:
+            best_tl = c_tl
+            best_id = c.get("id", "") as String
+    return best_id
+
+
+static func _best_fc(tl_cap: int, fc_type: String) -> String:
+    return _best_by_tl("fire_controls", tl_cap, "fire_control_type", fc_type)
+
+
+## Return the dict of the best missile launch tube at or below tl_cap.
+static func _best_missile_tube(tl_cap: int) -> Dictionary:
+    var best: Dictionary = {}
+    var best_tl: int     = -1
+    for c_v: Variant in ComponentLibrary.get_category("weapons_missiles"):
+        var c: Dictionary = c_v as Dictionary
+        if not c.has("tube_size_cm"):
+            continue
+        var c_tl: int = int(c.get("tech_level", 1))
+        if c_tl > tl_cap:
+            continue
+        if c_tl > best_tl:
+            best_tl = c_tl
+            best    = c
+    return best
+
+
+## Return the id of the magazine with the greatest capacity for tube_size_cm at or below tl_cap.
+static func _best_magazine(tube_size_cm: int, tl_cap: int) -> String:
+    var key: String     = "capacity_cm%d" % tube_size_cm
+    var best_id: String = ""
+    var best_cap: int   = 0
+    for c_v: Variant in ComponentLibrary.get_category("weapons_missiles"):
+        var c: Dictionary = c_v as Dictionary
+        if not c.has(key):
+            continue
+        var c_tl: int = int(c.get("tech_level", 1))
+        if c_tl > tl_cap:
+            continue
+        var cap_val: int = int(c.get(key, 0))
+        if cap_val > best_cap:
+            best_cap = cap_val
+            best_id  = c.get("id", "") as String
+    return best_id
+
+
+## Pick the smallest-tonnage reactor whose output covers the given MW deficit.
+## Falls back to the highest-TL reactor available if nothing fully covers it.
+static func _smallest_reactor_for_deficit(deficit: float, tl_cap: int) -> String:
+    var best_id: String  = ""
+    var best_tons: float = INF
+    for c_v: Variant in ComponentLibrary.get_category("reactors"):
+        var c: Dictionary = c_v as Dictionary
+        if int(c.get("tech_level", 1)) > tl_cap:
+            continue
+        if float(c.get("reactor_output", 0.0)) < deficit:
+            continue
+        var t: float = float(c.get("size_tons", INF))
+        if t < best_tons:
+            best_tons = t
+            best_id   = c.get("id", "") as String
+    if best_id.is_empty():
+        best_id = _best_by_tl("reactors", tl_cap, "", "")
+    return best_id
+
+
+# == Post-generation summary ==================================================
+
+## Return a BBCode summary string suitable for display in a RichTextLabel.
+static func generate_summary(design: Dictionary) -> String:
+    var stats: Dictionary = ShipStats.compute(design)
+    var fw: Dictionary    = HullFrameworkLibrary.get_framework(design.get("hull_framework", "") as String)
+    var cap: float        = float(fw.get("base_structure_tons", 1000.0)) \
+        * float(fw.get("tonnage_cap_multiplier", 4.0))
+    var total_tons: float = maxf(float(stats.get("total_tonnage", 1.0)), 1.0)
+
+    var weapon_tons: float = 0.0
+    for c_v: Variant in (design["components"] as Array):
+        var cc: Dictionary = ComponentLibrary.get_component((c_v as Dictionary).get("component_id", ""))
+        if cc.get("category", "") in ["weapons_beam", "weapons_missiles", "weapons_kinetic",
+            "weapons_spinal", "weapons_mass_drivers", "weapons_fighter"]:
+            weapon_tons += float(cc.get("size_tons", 0.0))
+
+    var armor_tons: float = 0.0
+    for z_v: Variant in (design["armor_zones"] as Dictionary).values():
+        for a_v: Variant in (z_v as Array):
+            var a: Dictionary   = a_v as Dictionary
+            var mat: Dictionary = ComponentLibrary.get_component(a.get("comp_id", ""))
+            armor_tons += float(mat.get("size_tons_per_layer", 0.0)) * int(a.get("layers", 0))
+
+    var crew_cap: int        = int(stats.get("crew_capacity", 0))
+    var crew_req: int        = int(stats.get("total_crew_req", 0))
+    var power_surplus: float = float(stats.get("power_surplus", 0.0))
+    var cap_used_pct: float  = (total_tons / maxf(cap, 1.0)) * 100.0
+
+    var lines: Array[String] = [
+        "[color=#888888]Tonnage  %6.0f / %.0f t  (%.0f%%)[/color]" % [total_tons, cap, cap_used_pct],
+        "[color=#888888]Weapons  %5.0f t  (%.0f%%)   Armor  %.0f t  (%.0f%%)[/color]" % [
+            weapon_tons, weapon_tons / total_tons * 100.0,
+            armor_tons,  armor_tons  / total_tons * 100.0
+        ],
+        "[color=#888888]Crew margin  %+d   Power surplus  %+.0f MW[/color]" % [
+            crew_cap - crew_req, power_surplus
+        ],
+    ]
+
+    var msgs: Array  = ShipValidator.validate(design, stats)
+    var crits: Array = msgs.filter(
+        func(m: Variant) -> bool: return (m as Dictionary).get("level", "") == "CRIT"
+    )
+    var warns: Array = msgs.filter(
+        func(m: Variant) -> bool: return (m as Dictionary).get("level", "") == "WARN"
+    )
+
+    if crits.is_empty() and warns.is_empty():
+        lines.append("[color=#39FF14] COMBAT READY[/color]")
+    if not crits.is_empty():
+        lines.append("[color=#FF5555]CRITICAL (%d)[/color]" % crits.size())
+        for m: Variant in crits:
+            lines.append("  [color=#FF5555] %s[/color]" % (m as Dictionary).get("text", ""))
+    if not warns.is_empty():
+        lines.append("[color=#FFB86C]WARNINGS (%d)[/color]" % warns.size())
+        for m: Variant in warns:
+            lines.append("  [color=#FFB86C] %s[/color]" % (m as Dictionary).get("text", ""))
+    return "\n".join(lines)

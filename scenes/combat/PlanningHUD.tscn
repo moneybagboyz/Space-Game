@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://phd0000001"]
+
+[ext_resource type="Script" path="res://scenes/combat/PlanningHUD.gd" id="1_phd01"]
+
+[node name="PlanningHUD" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_phd01")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 0.9
+
+[node name="TurnLabel" type="Label" parent="VBoxContainer"]
+text = "TURN 0 — PLANNING"
+size_flags_horizontal = 3
+
+[node name="ShipSelector" type="ItemList" parent="VBoxContainer"]
+size_flags_vertical = 3
+size_flags_horizontal = 3
+
+[node name="OrderButtons" type="HBoxContainer" parent="VBoxContainer"]
+size_flags_horizontal = 3
+
+[node name="MoveBtn" type="Button" parent="VBoxContainer/OrderButtons"]
+text = "MOVE"
+
+[node name="AttackBtn" type="Button" parent="VBoxContainer/OrderButtons"]
+text = "ATTACK"
+
+[node name="EvadeBtn" type="Button" parent="VBoxContainer/OrderButtons"]
+text = "EVADE"
+
+[node name="RepairBtn" type="Button" parent="VBoxContainer/OrderButtons"]
+text = "REPAIR"
+
+[node name="HoldBtn" type="Button" parent="VBoxContainer/OrderButtons"]
+text = "HOLD"
+
+[node name="TargetSelector" type="ItemList" parent="VBoxContainer"]
+size_flags_horizontal = 3
+visible = false
+
+[node name="MoveInput" type="HBoxContainer" parent="VBoxContainer"]
+size_flags_horizontal = 3
+visible = false
+
+[node name="MoveX" type="SpinBox" parent="VBoxContainer/MoveInput"]
+min_value = -500000.0
+max_value = 500000.0
+suffix = "km X"
+size_flags_horizontal = 3
+
+[node name="MoveY" type="SpinBox" parent="VBoxContainer/MoveInput"]
+min_value = -500000.0
+max_value = 500000.0
+suffix = "km Y"
+size_flags_horizontal = 3
+
+[node name="ConfirmBtn" type="Button" parent="."]
+anchor_top = 0.9
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "COMMIT ORDERS"

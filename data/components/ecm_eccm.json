@@ -1,0 +1,68 @@
+{
+	"category": "ecm_eccm",
+	"description": "Electronic countermeasures and counter-countermeasures. ECM degrades incoming missile guidance; ECCM restores own missile accuracy.",
+	"components": [
+		{
+			"id": "ecm_suite_1",
+			"name": "ECM Suite Mk.I",
+			"tech_level": 1,
+			"size_tons": 5.0,
+			"crew_req": 1,
+			"cost_credits": 1500,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 5, "fissiles": 0, "composites": 0 },
+			"htk": 3,
+			"ecm_type": "ecm",
+			"ecm_rating": 1,
+			"missile_ecm_rating": 1,
+			"power_draw": 5,
+			"em_signature_emitted": 30,
+			"description": "Broadband jamming suite. Degrades incoming missile guidance by -1."
+		},
+		{
+			"id": "ecm_suite_2",
+			"name": "ECM Suite Mk.II",
+			"tech_level": 2,
+			"size_tons": 8.0,
+			"crew_req": 1,
+			"cost_credits": 3500,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 10, "fissiles": 0, "composites": 0 },
+			"htk": 4,
+			"ecm_type": "ecm",
+			"ecm_rating": 2,
+			"missile_ecm_rating": 2,
+			"power_draw": 9,
+			"em_signature_emitted": 50,
+			"description": "Advanced noise jamming. Degrades incoming missile guidance by -2."
+		},
+		{
+			"id": "eccm_suite_1",
+			"name": "ECCM Suite Mk.I",
+			"tech_level": 1,
+			"size_tons": 4.0,
+			"crew_req": 1,
+			"cost_credits": 1200,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 4, "fissiles": 0, "composites": 0 },
+			"htk": 3,
+			"ecm_type": "eccm",
+			"eccm_rating": 1,
+			"power_draw": 4,
+			"em_signature_emitted": 15,
+			"description": "Frequency-hopping guidance hardener. Restores own missile accuracy by +1 against ECM."
+		},
+		{
+			"id": "eccm_suite_2",
+			"name": "ECCM Suite Mk.II",
+			"tech_level": 2,
+			"size_tons": 6.0,
+			"crew_req": 1,
+			"cost_credits": 2800,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 8, "fissiles": 0, "composites": 0 },
+			"htk": 4,
+			"ecm_type": "eccm",
+			"eccm_rating": 2,
+			"power_draw": 7,
+			"em_signature_emitted": 20,
+			"description": "Quantum-locked guidance. +2 missile accuracy against ECM."
+		}
+	]
+}

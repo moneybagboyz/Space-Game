@@ -1,0 +1,46 @@
+{
+	"category": "mine_storage",
+	"description": "Mine payload bays. Each entry stores one mine type. explosion_chain_chance: probability a destroyed bay detonates adjacent bay.",
+	"components": [
+		{
+			"id": "mine_bay_contact",
+			"name": "Contact Mine Bay",
+			"tech_level": 1,
+			"size_tons": 12.0,
+			"crew_req": 0,
+			"cost_credits": 600,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 1, "fissiles": 1, "composites": 2 },
+			"htk": 5,
+			"mine_capacity": 20,
+			"mine_type": "contact",
+			"explosion_chain_chance": 0.40,
+			"mine_stats": {
+				"mine_damage": 25,
+				"mine_detection_radius_km": 0.5,
+				"mine_armor": 10,
+				"mine_warhead_type": "explosive"
+			},
+			"description": "Contact detonation mines. 20-mine capacity."
+		},
+		{
+			"id": "mine_bay_proximity",
+			"name": "Proximity Mine Bay",
+			"tech_level": 2,
+			"size_tons": 15.0,
+			"crew_req": 1,
+			"cost_credits": 1500,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 4, "fissiles": 2, "composites": 3 },
+			"htk": 6,
+			"mine_capacity": 12,
+			"mine_type": "proximity",
+			"explosion_chain_chance": 0.35,
+			"mine_stats": {
+				"mine_damage": 40,
+				"mine_detection_radius_km": 2.0,
+				"mine_armor": 15,
+				"mine_warhead_type": "explosive"
+			},
+			"description": "Active-sensor proximity mines. 12-mine capacity, 2km activation radius."
+		}
+	]
+}

@@ -1,0 +1,62 @@
+{
+	"category": "bridge_cic",
+	"description": "Command and control facilities. Bridge is required; CIC is optional secondary. activation_condition for CIC: activates when bridge is destroyed.",
+	"components": [
+		{
+			"id": "bridge_standard",
+			"name": "Standard Bridge",
+			"tech_level": 1,
+			"size_tons": 10.0,
+			"crew_req": 4,
+			"cost_credits": 1200,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 6, "fissiles": 0, "composites": 2 },
+			"htk": 6,
+			"component_type": "bridge",
+			"command_rating": 2,
+			"redundant_control": false,
+			"description": "Command bridge. Destroyed = ship surrenders unless CIC present."
+		},
+		{
+			"id": "bridge_armored",
+			"name": "Armored Combat Bridge",
+			"tech_level": 2,
+			"size_tons": 15.0,
+			"crew_req": 5,
+			"cost_credits": 3500,
+			"cost_materials": { "thalite": 1, "neutronium": 0, "electronics": 8, "fissiles": 0, "composites": 5 },
+			"htk": 12,
+			"component_type": "bridge",
+			"command_rating": 3,
+			"redundant_control": true,
+			"description": "Buried armored bridge. Double HTK, redundant systems survive first hit."
+		},
+		{
+			"id": "cic_standard",
+			"name": "Combat Information Centre",
+			"tech_level": 1,
+			"size_tons": 8.0,
+			"crew_req": 3,
+			"cost_credits": 1800,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 8, "fissiles": 0, "composites": 1 },
+			"htk": 5,
+			"component_type": "cic",
+			"cic_command_rating": 1,
+			"activation_condition": "bridge_destroyed",
+			"description": "Backup CIC. Activates on bridge destruction; command_rating -1 penalty."
+		},
+		{
+			"id": "cic_advanced",
+			"name": "Advanced CIC",
+			"tech_level": 2,
+			"size_tons": 12.0,
+			"crew_req": 4,
+			"cost_credits": 4000,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 12, "fissiles": 0, "composites": 2 },
+			"htk": 7,
+			"component_type": "cic",
+			"cic_command_rating": 2,
+			"activation_condition": "bridge_destroyed",
+			"description": "Full AI-assisted CIC. Maintains near-full command capability after bridge loss."
+		}
+	]
+}

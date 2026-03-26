@@ -1,0 +1,60 @@
+{
+	"category": "ciws",
+	"description": "Close-In Weapon Systems — kinetic point defense against missiles, torpedoes, and fighters.",
+	"components": [
+		{
+			"id": "ciws_20mm_1",
+			"name": "20mm CIWS Mount",
+			"tech_level": 1,
+			"size_tons": 5.0,
+			"crew_req": 1,
+			"cost_credits": 900,
+			"cost_materials": { "thalite": 1, "neutronium": 0, "electronics": 2, "fissiles": 0, "composites": 0 },
+			"htk": 4,
+			"intercept_chance": 0.35,
+			"torpedo_intercept_chance": 0.10,
+			"fighter_intercept_chance": 0.20,
+			"rof": 6,
+			"max_intercept_range_mkm": 0.01,
+			"power_draw": 2,
+			"ammo_per_cycle": 60,
+			"description": "Rotary 20mm cannon. Effective against light missiles."
+		},
+		{
+			"id": "ciws_40mm_2",
+			"name": "40mm CIWS Turret",
+			"tech_level": 2,
+			"size_tons": 9.0,
+			"crew_req": 1,
+			"cost_credits": 2200,
+			"cost_materials": { "thalite": 2, "neutronium": 0, "electronics": 4, "fissiles": 0, "composites": 1 },
+			"htk": 6,
+			"intercept_chance": 0.55,
+			"torpedo_intercept_chance": 0.25,
+			"fighter_intercept_chance": 0.35,
+			"rof": 4,
+			"max_intercept_range_mkm": 0.02,
+			"power_draw": 4,
+			"ammo_per_cycle": 40,
+			"description": "Dual 40mm auto-cannon. Reliable torpedo defense."
+		},
+		{
+			"id": "ciws_heavy_3",
+			"name": "Heavy CIWS Platform",
+			"tech_level": 3,
+			"size_tons": 16.0,
+			"crew_req": 2,
+			"cost_credits": 5500,
+			"cost_materials": { "thalite": 3, "neutronium": 1, "electronics": 6, "fissiles": 0, "composites": 2 },
+			"htk": 9,
+			"intercept_chance": 0.70,
+			"torpedo_intercept_chance": 0.45,
+			"fighter_intercept_chance": 0.55,
+			"rof": 8,
+			"max_intercept_range_mkm": 0.04,
+			"power_draw": 7,
+			"ammo_per_cycle": 80,
+			"description": "Capital-grade multi-barrel CIWS. Handles mass saturation attacks."
+		}
+	]
+}

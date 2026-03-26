@@ -1,0 +1,100 @@
+{
+	"frameworks": [
+		{
+			"id": "fighter",
+			"name": "Fighter",
+			"base_structure_tons": 20.0,
+			"hp_per_ton": 10.0,
+			"turn_rate_base": 360.0,
+			"zones": ["bow", "stern", "core"],
+			"structural_fraction": { "bow": 0.30, "stern": 0.30, "core": 0.40 },
+			"base_cost": 2000,
+			"tonnage_cap_multiplier": 8.0,
+			"target_thrust_ratio": 0.012
+		},
+		{
+			"id": "corvette",
+			"name": "Corvette",
+			"base_structure_tons": 80.0,
+			"hp_per_ton": 9.0,
+			"turn_rate_base": 270.0,
+			"zones": ["bow", "stern", "core"],
+			"structural_fraction": { "bow": 0.28, "stern": 0.32, "core": 0.40 },
+			"base_cost": 8000,
+			"tonnage_cap_multiplier": 6.0,
+			"target_thrust_ratio": 0.008
+		},
+		{
+			"id": "frigate",
+			"name": "Frigate",
+			"base_structure_tons": 300.0,
+			"hp_per_ton": 8.0,
+			"turn_rate_base": 180.0,
+			"zones": ["bow", "stern", "core"],
+			"structural_fraction": { "bow": 0.28, "stern": 0.32, "core": 0.40 },
+			"base_cost": 30000,
+			"tonnage_cap_multiplier": 4.5,
+			"target_thrust_ratio": 0.005
+		},
+		{
+			"id": "destroyer",
+			"name": "Destroyer",
+			"base_structure_tons": 1000.0,
+			"hp_per_ton": 7.0,
+			"turn_rate_base": 120.0,
+			"zones": ["bow", "stern", "core"],
+			"structural_fraction": { "bow": 0.28, "stern": 0.30, "core": 0.42 },
+			"base_cost": 100000,
+			"tonnage_cap_multiplier": 4.0,
+			"target_thrust_ratio": 0.003
+		},
+		{
+			"id": "cruiser",
+			"name": "Cruiser",
+			"base_structure_tons": 3000.0,
+			"hp_per_ton": 6.0,
+			"turn_rate_base": 80.0,
+			"zones": ["bow", "stern", "core"],
+			"structural_fraction": { "bow": 0.25, "stern": 0.30, "core": 0.45 },
+			"base_cost": 350000,
+			"tonnage_cap_multiplier": 3.5,
+			"target_thrust_ratio": 0.002
+		},
+		{
+			"id": "battlecruiser",
+			"name": "Battlecruiser",
+			"base_structure_tons": 8000.0,
+			"hp_per_ton": 5.5,
+			"turn_rate_base": 50.0,
+			"zones": ["bow", "stern", "core"],
+			"structural_fraction": { "bow": 0.25, "stern": 0.30, "core": 0.45 },
+			"base_cost": 1000000,
+			"tonnage_cap_multiplier": 3.5,
+			"target_thrust_ratio": 0.0015
+		},
+		{
+			"id": "battleship",
+			"name": "Battleship",
+			"base_structure_tons": 20000.0,
+			"hp_per_ton": 5.0,
+			"turn_rate_base": 35.0,
+			"zones": ["bow", "stern", "core"],
+			"structural_fraction": { "bow": 0.25, "stern": 0.30, "core": 0.45 },
+			"base_cost": 3000000,
+			"tonnage_cap_multiplier": 3.5,
+			"target_thrust_ratio": 0.001
+		},
+		{
+			"id": "dreadnought",
+			"name": "Dreadnought",
+			"base_structure_tons": 50000.0,
+			"hp_per_ton": 4.5,
+			"turn_rate_base": 20.0,
+			"zones": ["bow", "stern", "core"],
+			"structural_fraction": { "bow": 0.25, "stern": 0.30, "core": 0.45 },
+			"tonnage_cap_multiplier": 3.5,
+			"target_thrust_ratio": 0.0007,
+			"base_cost": 8000000
+		}
+	]
+}

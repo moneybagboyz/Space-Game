@@ -1,0 +1,32 @@
+{
+	"category": "marines",
+	"description": "Marine contingent bays. boarding_modifier applied as multiplier on boarding dice rolls.",
+	"components": [
+		{
+			"id": "marine_squad_bay",
+			"name": "Marine Squad Bay",
+			"tech_level": 1,
+			"size_tons": 10.0,
+			"crew_req": 0,
+			"cost_credits": 600,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 1, "fissiles": 0, "composites": 2 },
+			"htk": 5,
+			"marine_capacity": 12,
+			"boarding_modifier": 1.2,
+			"description": "Armored quarters for a 12-marine rifle squad."
+		},
+		{
+			"id": "marine_company_bay",
+			"name": "Marine Company Bay",
+			"tech_level": 2,
+			"size_tons": 30.0,
+			"crew_req": 0,
+			"cost_credits": 2000,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 3, "fissiles": 0, "composites": 5 },
+			"htk": 10,
+			"marine_capacity": 50,
+			"boarding_modifier": 1.5,
+			"description": "Full company accommodation with armory and staging area."
+		}
+	]
+}

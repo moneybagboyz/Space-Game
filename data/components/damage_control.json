@@ -1,0 +1,47 @@
+{
+	"category": "damage_control",
+	"components": [
+		{
+			"id": "dcs_basic",
+			"name": "Basic Damage Control Station",
+			"tech_level": 1,
+			"size_tons": 6.0,
+			"crew_req": 2,
+			"cost_credits": 600,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 2, "fissiles": 0, "composites": 1 },
+			"htk": 5,
+			"repair_rate": 1,
+			"maintenance_mod": 0.0,
+			"automation_level": 0,
+			"description": "Manual repair crew with basic tools. +1 HTK repaired per cycle."
+		},
+		{
+			"id": "dcs_automated",
+			"name": "Automated Damage Control System",
+			"tech_level": 2,
+			"size_tons": 8.0,
+			"crew_req": 1,
+			"cost_credits": 1800,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 5, "fissiles": 0, "composites": 2 },
+			"htk": 6,
+			"repair_rate": 2,
+			"maintenance_mod": 0.10,
+			"automation_level": 1,
+			"description": "Drone-assisted repair bays. +2 HTK/cycle, 10% maintenance reduction."
+		},
+		{
+			"id": "dcs_advanced",
+			"name": "Advanced Damage Control Complex",
+			"tech_level": 3,
+			"size_tons": 12.0,
+			"crew_req": 2,
+			"cost_credits": 4500,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 10, "fissiles": 0, "composites": 3 },
+			"htk": 8,
+			"repair_rate": 4,
+			"maintenance_mod": 0.20,
+			"automation_level": 2,
+			"description": "Nanite-assisted hull repair. +4 HTK/cycle, 20% maintenance reduction."
+		}
+	]
+}

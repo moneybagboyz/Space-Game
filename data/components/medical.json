@@ -1,0 +1,32 @@
+{
+	"category": "medical",
+	"description": "Medical bays. crew_recovery_rate is percentage of injured crew restored per cycle.",
+	"components": [
+		{
+			"id": "sickbay_basic",
+			"name": "Basic Sickbay",
+			"tech_level": 1,
+			"size_tons": 6.0,
+			"crew_req": 1,
+			"cost_credits": 500,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 2, "fissiles": 0, "composites": 1 },
+			"htk": 4,
+			"treatment_capacity": 4,
+			"crew_recovery_rate": 0.05,
+			"description": "Field medicine with auto-surgical unit. Treats up to 4 crew simultaneously."
+		},
+		{
+			"id": "medical_bay_advanced",
+			"name": "Advanced Medical Bay",
+			"tech_level": 2,
+			"size_tons": 14.0,
+			"crew_req": 2,
+			"cost_credits": 1800,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 5, "fissiles": 0, "composites": 3 },
+			"htk": 7,
+			"treatment_capacity": 16,
+			"crew_recovery_rate": 0.12,
+			"description": "Full hospital module with regenerative tanks. Handles mass-casualty events."
+		}
+	]
+}

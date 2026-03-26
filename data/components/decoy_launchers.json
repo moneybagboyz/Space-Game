@@ -1,0 +1,40 @@
+{
+	"category": "decoy_launchers",
+	"description": "Radar and thermal decoy dispensers. missile_confusion_chance is per-missile roll. duration_cycles: how long a decoy remains effective.",
+	"components": [
+		{
+			"id": "decoy_launcher_standard",
+			"name": "Standard Decoy Launcher",
+			"tech_level": 1,
+			"size_tons": 3.0,
+			"crew_req": 0,
+			"cost_credits": 700,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 3, "fissiles": 0, "composites": 0 },
+			"htk": 2,
+			"decoy_capacity": 20,
+			"deploy_rate": 2,
+			"ecm_spoof_rating": 1,
+			"missile_confusion_chance": 0.25,
+			"duration_cycles": 2,
+			"power_draw": 2,
+			"description": "Chaff/flare dispenser. 20 decoys, 2 per cycle, 25% missile confuse chance."
+		},
+		{
+			"id": "decoy_launcher_advanced",
+			"name": "Advanced Decoy System",
+			"tech_level": 2,
+			"size_tons": 6.0,
+			"crew_req": 1,
+			"cost_credits": 2000,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 7, "fissiles": 0, "composites": 0 },
+			"htk": 3,
+			"decoy_capacity": 40,
+			"deploy_rate": 4,
+			"ecm_spoof_rating": 2,
+			"missile_confusion_chance": 0.45,
+			"duration_cycles": 3,
+			"power_draw": 5,
+			"description": "EM-spoofing drone decoys. 40 capacity, 45% missile confusion."
+		}
+	]
+}

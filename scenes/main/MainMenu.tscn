@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://mm00000001"]
+
+[ext_resource type="Script" path="res://scenes/main/MainMenu.gd" id="1_mm001"]
+
+[node name="MainMenu" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_mm001")
+

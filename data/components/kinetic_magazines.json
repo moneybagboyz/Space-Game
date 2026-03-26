@@ -1,0 +1,70 @@
+{
+	"category": "kinetic_magazines",
+	"description": "Ammunition storage for kinetic weapons. explosion_chance triggers on HTK=0. explosion_damage in HTK to adjacent zones.",
+	"components": [
+		{
+			"id": "mag_20mm",
+			"name": "20mm Ammunition Magazine",
+			"tech_level": 1,
+			"size_tons": 4.0,
+			"crew_req": 0,
+			"cost_credits": 150,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 1 },
+			"htk": 3,
+			"caliber_mm": 20,
+			"capacity": 3000,
+			"rounds_per_volley": 60,
+			"explosion_chance": 0.15,
+			"explosion_damage": 4,
+			"description": "Steel-lined 20mm magazine. 3000 rounds."
+		},
+		{
+			"id": "mag_50mm",
+			"name": "50mm Ammunition Magazine",
+			"tech_level": 1,
+			"size_tons": 8.0,
+			"crew_req": 0,
+			"cost_credits": 350,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 2 },
+			"htk": 5,
+			"caliber_mm": 50,
+			"capacity": 800,
+			"rounds_per_volley": 10,
+			"explosion_chance": 0.20,
+			"explosion_damage": 8,
+			"description": "Anti-blast 50mm magazine. 800 shells."
+		},
+		{
+			"id": "mag_100mm",
+			"name": "100mm Railgun Magazine",
+			"tech_level": 2,
+			"size_tons": 12.0,
+			"crew_req": 1,
+			"cost_credits": 700,
+			"cost_materials": { "thalite": 1, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 3 },
+			"htk": 6,
+			"caliber_mm": 100,
+			"capacity": 200,
+			"rounds_per_volley": 4,
+			"explosion_chance": 0.25,
+			"explosion_damage": 15,
+			"description": "Hardened 100mm sabot magazine. 200 rounds."
+		},
+		{
+			"id": "mag_200mm",
+			"name": "200mm Spinal Slug Magazine",
+			"tech_level": 3,
+			"size_tons": 30.0,
+			"crew_req": 2,
+			"cost_credits": 2000,
+			"cost_materials": { "thalite": 2, "neutronium": 0, "electronics": 1, "fissiles": 0, "composites": 6 },
+			"htk": 10,
+			"caliber_mm": 200,
+			"capacity": 50,
+			"rounds_per_volley": 1,
+			"explosion_chance": 0.30,
+			"explosion_damage": 30,
+			"description": "Capital-grade 200mm slug magazine. Catastrophic if destroyed."
+		}
+	]
+}

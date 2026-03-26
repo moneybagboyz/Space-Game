@@ -1,0 +1,32 @@
+{
+	"category": "mine_layers",
+	"description": "Mine deployment systems. deploy_rate is mines laid per cycle.",
+	"components": [
+		{
+			"id": "mine_layer_standard",
+			"name": "Standard Mine Layer",
+			"tech_level": 2,
+			"size_tons": 10.0,
+			"crew_req": 2,
+			"cost_credits": 1200,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 3, "fissiles": 0, "composites": 2 },
+			"htk": 5,
+			"deploy_rate": 2,
+			"power_draw": 4,
+			"description": "Standard mine ejector. Lays 2 mines per cycle."
+		},
+		{
+			"id": "mine_layer_rapid",
+			"name": "Rapid Mine Layer",
+			"tech_level": 3,
+			"size_tons": 20.0,
+			"crew_req": 3,
+			"cost_credits": 3500,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 6, "fissiles": 0, "composites": 4 },
+			"htk": 8,
+			"deploy_rate": 6,
+			"power_draw": 8,
+			"description": "High-rate launcher. 6 mines per cycle for rapid field denial."
+		}
+	]
+}

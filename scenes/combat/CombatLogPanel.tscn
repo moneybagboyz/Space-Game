@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://clog000001"]
+
+[ext_resource type="Script" path="res://scenes/combat/CombatLogPanel.gd" id="1_clog1"]
+
+[node name="CombatLogPanel" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_clog1")
+
+[node name="Output" type="RichTextLabel" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+bbcode_enabled = true
+scroll_following = true

@@ -1,0 +1,89 @@
+{
+	"category": "shields",
+	"components": [
+		{
+			"id": "shield_light_1",
+			"name": "Light Shield Generator I",
+			"tech_level": 1,
+			"size_tons": 15.0,
+			"crew_req": 2,
+			"cost_credits": 5000,
+			"cost_materials": { "thalite": 2, "neutronium": 0, "electronics": 8, "fissiles": 0, "composites": 0 },
+			"htk": 4,
+			"shield_hp": 200.0,
+			"regen_per_cycle": 10.0,
+			"power_draw": 15.0,
+			"description": "Basic gravitic shield. Suitable for corvettes."
+		},
+		{
+			"id": "shield_light_2",
+			"name": "Light Shield Generator II",
+			"tech_level": 2,
+			"size_tons": 20.0,
+			"crew_req": 3,
+			"cost_credits": 9500,
+			"cost_materials": { "thalite": 3, "neutronium": 0, "electronics": 14, "fissiles": 0, "composites": 0 },
+			"htk": 5,
+			"shield_hp": 400.0,
+			"regen_per_cycle": 20.0,
+			"power_draw": 25.0,
+			"description": "Improved light shield. Higher pool and faster regen."
+		},
+		{
+			"id": "shield_medium_1",
+			"name": "Medium Shield Generator I",
+			"tech_level": 2,
+			"size_tons": 35.0,
+			"crew_req": 5,
+			"cost_credits": 20000,
+			"cost_materials": { "thalite": 5, "neutronium": 2, "electronics": 20, "fissiles": 0, "composites": 0 },
+			"htk": 8,
+			"shield_hp": 800.0,
+			"regen_per_cycle": 40.0,
+			"power_draw": 50.0,
+			"description": "Destroyer/cruiser grade shield. Solid mid-range protection."
+		},
+		{
+			"id": "shield_medium_2",
+			"name": "Medium Shield Generator II",
+			"tech_level": 3,
+			"size_tons": 50.0,
+			"crew_req": 7,
+			"cost_credits": 38000,
+			"cost_materials": { "thalite": 7, "neutronium": 4, "electronics": 30, "fissiles": 0, "composites": 0 },
+			"htk": 10,
+			"shield_hp": 1400.0,
+			"regen_per_cycle": 70.0,
+			"power_draw": 80.0,
+			"description": "Advanced medium shield. Notable regen under sustained fire."
+		},
+		{
+			"id": "shield_heavy_1",
+			"name": "Heavy Shield Generator I",
+			"tech_level": 3,
+			"size_tons": 80.0,
+			"crew_req": 12,
+			"cost_credits": 75000,
+			"cost_materials": { "thalite": 10, "neutronium": 8, "electronics": 45, "fissiles": 0, "composites": 0 },
+			"htk": 16,
+			"shield_hp": 3000.0,
+			"regen_per_cycle": 120.0,
+			"power_draw": 160.0,
+			"description": "Capital-grade shield bank. Requires substantial power."
+		},
+		{
+			"id": "shield_heavy_2",
+			"name": "Heavy Shield Generator II",
+			"tech_level": 4,
+			"size_tons": 120.0,
+			"crew_req": 18,
+			"cost_credits": 140000,
+			"cost_materials": { "thalite": 14, "neutronium": 14, "electronics": 65, "fissiles": 0, "composites": 0 },
+			"htk": 22,
+			"shield_hp": 5500.0,
+			"regen_per_cycle": 220.0,
+			"power_draw": 280.0,
+			"description": "Dreadnought shield array. Near-impenetrable for a full cycle."
+		}
+	]
+}

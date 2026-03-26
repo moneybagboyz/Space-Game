@@ -1,0 +1,62 @@
+{
+	"category": "crew_quarters",
+	"components": [
+		{
+			"id": "crew_bunks_standard",
+			"name": "Standard Crew Bunks",
+			"tech_level": 1,
+			"size_tons": 4.0,
+			"crew_req": 0,
+			"cost_credits": 200,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 1 },
+			"htk": 3,
+			"crew_capacity": 10,
+			"grade": "standard",
+			"morale_modifier": 0.0,
+			"description": "Hot-bunk rotating shifts. 10 crew per 4 tons."
+		},
+		{
+			"id": "crew_cabins_standard",
+			"name": "Crew Cabins",
+			"tech_level": 1,
+			"size_tons": 6.0,
+			"crew_req": 0,
+			"cost_credits": 400,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 2 },
+			"htk": 4,
+			"crew_capacity": 6,
+			"grade": "standard",
+			"morale_modifier": 0.10,
+			"description": "Individual cabins, 6 crew. +10% morale."
+		},
+		{
+			"id": "officer_quarters",
+			"name": "Officer Quarters",
+			"tech_level": 1,
+			"size_tons": 8.0,
+			"crew_req": 0,
+			"cost_credits": 800,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 1, "fissiles": 0, "composites": 2 },
+			"htk": 4,
+			"crew_capacity": 4,
+			"grade": "officers",
+			"morale_modifier": 0.20,
+			"description": "Dedicated officer suites. +20% morale, reduces crew attrition."
+		},
+		{
+			"id": "maintenance_crew_bay",
+			"name": "Maintenance Crew Bay",
+			"tech_level": 1,
+			"size_tons": 5.0,
+			"crew_req": 0,
+			"cost_credits": 300,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 0, "fissiles": 0, "composites": 1 },
+			"htk": 4,
+			"crew_capacity": 8,
+			"grade": "maintenance",
+			"morale_modifier": 0.0,
+			"repair_bonus": 0.05,
+			"description": "Maintenance team quarters. Minor passive repair bonus."
+		}
+	]
+}

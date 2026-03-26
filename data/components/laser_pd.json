@@ -1,0 +1,60 @@
+{
+	"category": "laser_pd",
+	"description": "Laser point defense — no ammo, higher power draw, precise against fast targets.",
+	"components": [
+		{
+			"id": "laser_pd_light_1",
+			"name": "Light Laser PD Node",
+			"tech_level": 1,
+			"size_tons": 4.0,
+			"crew_req": 0,
+			"cost_credits": 1200,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 3, "fissiles": 0, "composites": 1 },
+			"htk": 3,
+			"intercept_chance": 0.40,
+			"torpedo_intercept_chance": 0.15,
+			"fighter_intercept_chance": 0.25,
+			"shots_per_cycle": 4,
+			"power_draw_per_shot": 3,
+			"power_draw_idle": 1,
+			"max_intercept_range_mkm": 0.03,
+			"description": "Compact laser PD. No ammo requirement, steady intercept rate."
+		},
+		{
+			"id": "laser_pd_medium_2",
+			"name": "Medium Laser PD Cluster",
+			"tech_level": 2,
+			"size_tons": 8.0,
+			"crew_req": 1,
+			"cost_credits": 3000,
+			"cost_materials": { "thalite": 0, "neutronium": 0, "electronics": 6, "fissiles": 0, "composites": 2 },
+			"htk": 5,
+			"intercept_chance": 0.60,
+			"torpedo_intercept_chance": 0.30,
+			"fighter_intercept_chance": 0.40,
+			"shots_per_cycle": 6,
+			"power_draw_per_shot": 5,
+			"power_draw_idle": 2,
+			"max_intercept_range_mkm": 0.05,
+			"description": "Three-barrel laser cluster. Strong anti-torpedo capability."
+		},
+		{
+			"id": "laser_pd_heavy_3",
+			"name": "Heavy Laser PD Array",
+			"tech_level": 3,
+			"size_tons": 14.0,
+			"crew_req": 1,
+			"cost_credits": 7000,
+			"cost_materials": { "thalite": 0, "neutronium": 1, "electronics": 10, "fissiles": 0, "composites": 3 },
+			"htk": 7,
+			"intercept_chance": 0.75,
+			"torpedo_intercept_chance": 0.50,
+			"fighter_intercept_chance": 0.60,
+			"shots_per_cycle": 10,
+			"power_draw_per_shot": 7,
+			"power_draw_idle": 3,
+			"max_intercept_range_mkm": 0.08,
+			"description": "Full-coverage capital PD array. Six synchronized laser nodes."
+		}
+	]
+}
